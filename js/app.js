@@ -10,6 +10,7 @@
     activeLessonId: null,
     completed: new Set(loadCompleted()),
     dialect: 'south',
+    toneMode: 'voice',
     convMode: 'tl2poj',
     inspectorWord: null,
     quizScope: 'all',
@@ -177,7 +178,7 @@
       </div>
 
       <div class="detail-section">
-        <h2 class="detail-section-title">互動白話字音素與例詞卡（點擊例詞聽聲調旋律與查辭典）</h2>
+        <h2 class="detail-section-title">互動白話字音素與例詞卡（點擊例詞即播教育部真人發音）</h2>
         <div class="cards-grid">
           ${lesson.cards.map(card => `
             <article class="sound-card">
@@ -189,17 +190,25 @@
                 </div>
               </div>
               <p class="sound-tip">${esc(card.tip)}</p>
-              ${card.toneDemo ? `<button class="btn btn-primary btn-sm tone-demo-btn" data-tone="${card.toneDemo}">▶ 聽第 ${card.toneDemo} 聲示範音高</button>` : ''}
+              ${card.toneDemo ? `
+                <div class="tone-demo-row">
+                  <button class="btn btn-primary btn-sm tone-voice-btn" data-tone="${card.toneDemo}">🔊 聽真人示範（${esc(POJEngine.TONE_INFO[card.toneDemo].sample)} ${esc(POJEngine.TONE_INFO[card.toneDemo].hanzi)}）</button>
+                  <button class="btn btn-sm tone-demo-btn" data-tone="${card.toneDemo}">🎵 五度音高</button>
+                </div>
+              ` : ''}
               <div class="examples-list">
-                ${card.examples.map(ex => `
-                  <button class="ex-btn" data-poj="${esc(ex.poj)}" data-hanzi="${esc(ex.hanzi)}" data-zh="${esc(ex.zh)}">
-                    <span class="ex-top">
-                      <span class="ex-poj poj-font">${esc(ex.poj)}</span>
-                      <span class="ex-hanzi">${esc(ex.hanzi)}</span>
-                    </span>
-                    <span class="ex-zh">${esc(ex.zh)}</span>
-                  </button>
-                `).join('')}
+                ${card.examples.map(ex => {
+                  const hasVoice = Boolean(POJEngine.getMoeId(ex.poj));
+                  return `
+                    <button class="ex-btn" data-poj="${esc(ex.poj)}" data-hanzi="${esc(ex.hanzi)}" data-zh="${esc(ex.zh)}">
+                      <span class="ex-top">
+                        <span class="ex-poj poj-font">${hasVoice ? '<span class="spk" aria-hidden="true">🔊</span> ' : ''}${esc(ex.poj)}</span>
+                        <span class="ex-hanzi">${esc(ex.hanzi)}</span>
+                      </span>
+                      <span class="ex-zh">${esc(ex.zh)}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </article>
           `).join('')}
@@ -261,6 +270,17 @@
       openLesson(lesson.id);
     });
 
+    container.querySelectorAll('.tone-voice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = POJEngine.TONE_INFO[Number(btn.dataset.tone)];
+        if (t) {
+          POJEngine.playMoeAudio(t.sample, {
+            onFallback: () => POJEngine.playTone(t.num),
+          });
+        }
+      });
+    });
+
     container.querySelectorAll('.tone-demo-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         POJEngine.playTone(Number(btn.dataset.tone));
@@ -320,9 +340,9 @@
   }
 
   /* =========================================================
-     4. 底部浮動詞彙旋律播放器 & 變調拆解條
+     4. 底部浮動詞彙真人發音與變調拆解條
      ========================================================= */
-  function inspectAndPlayWord(wordObj) {
+  function inspectAndPlayWord(wordObj, mode = 'auto') {
     state.inspectorWord = wordObj;
     const bar = document.getElementById('inspectorBar');
     bar.hidden = false;
@@ -330,7 +350,12 @@
     document.getElementById('inspPoj').textContent = wordObj.poj;
     document.getElementById('inspHanzi').textContent = wordObj.hanzi || '';
     document.getElementById('inspZh').textContent = wordObj.zh ? `（${wordObj.zh}）` : '';
+    document.getElementById('inspMoeLink').href = POJEngine.getMoeEntryUrl(wordObj.poj);
     document.getElementById('inspDictLink').href = POJEngine.getDictionaryUrl(wordObj.poj);
+
+    const hasVoice = Boolean(POJEngine.getMoeId(wordObj.poj));
+    const voiceBtn = document.getElementById('inspVoiceBtn');
+    voiceBtn.hidden = !hasVoice;
 
     const steps = POJEngine.analyzeSandhi(wordObj.poj, state.dialect);
     const sylBox = document.getElementById('inspSyllables');
@@ -343,11 +368,29 @@
       return `<span class="insp-chip poj-font" data-step="${idx}">${esc(st.syllable)} <small>(${label})</small></span>`;
     }).join('');
 
-    POJEngine.playPhraseMelody(wordObj.poj, state.dialect, (activeIdx) => {
-      sylBox.querySelectorAll('.insp-chip').forEach((chip, i) => {
-        chip.classList.toggle('active-play', i === activeIdx);
+    const playMelody = () => {
+      POJEngine.playPhraseMelody(wordObj.poj, state.dialect, (activeIdx) => {
+        sylBox.querySelectorAll('.insp-chip').forEach((chip, i) => {
+          chip.classList.toggle('active-play', i === activeIdx);
+        });
       });
-    });
+    };
+
+    if (mode === 'melody' || !hasVoice) {
+      playMelody();
+    } else {
+      POJEngine.playMoeAudio(wordObj.poj, {
+        onStart: () => {
+          voiceBtn.classList.add('is-playing');
+          voiceBtn.textContent = '🔊 播放中…';
+        },
+        onEnd: () => {
+          voiceBtn.classList.remove('is-playing');
+          voiceBtn.textContent = '🔊 真人發音';
+        },
+        onFallback: () => playMelody(),
+      });
+    }
   }
 
   /* =========================================================
@@ -398,26 +441,47 @@
       `;
     }).join('');
 
+    function playSingleToneCard(n, cardEl) {
+      const t = POJEngine.TONE_INFO[n];
+      cardEl.classList.add('playing');
+      if (state.toneMode === 'voice' && t) {
+        POJEngine.playMoeAudio(t.sample, {
+          onEnd: () => cardEl.classList.remove('playing'),
+          onFallback: () => {
+            POJEngine.playTone(n);
+            setTimeout(() => cardEl.classList.remove('playing'), 420);
+          },
+        });
+      } else {
+        POJEngine.playTone(n);
+        setTimeout(() => cardEl.classList.remove('playing'), 420);
+      }
+    }
+
     grid.querySelectorAll('.tone-card').forEach(card => {
       card.addEventListener('click', () => {
-        const n = Number(card.dataset.tone);
-        card.classList.add('playing');
-        POJEngine.playTone(n);
-        setTimeout(() => card.classList.remove('playing'), 420);
+        playSingleToneCard(Number(card.dataset.tone), card);
+      });
+    });
+
+    document.querySelectorAll('[data-tonemode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.toneMode = btn.dataset.tonemode;
+        document.querySelectorAll('[data-tonemode]').forEach(b => b.classList.toggle('active', b === btn));
       });
     });
 
     // 依序播放八聲調
     document.getElementById('playAllTonesBtn').addEventListener('click', () => {
       const cards = [...grid.querySelectorAll('.tone-card')];
+      const stepDelay = state.toneMode === 'voice' ? 850 : 540;
       tones.forEach((n, idx) => {
         setTimeout(() => {
           cards.forEach(c => c.classList.remove('playing'));
-          cards[idx].classList.add('playing');
-          POJEngine.playTone(n);
-        }, idx * 540);
+          playSingleToneCard(n, cards[idx]);
+        }, idx * stepDelay);
       });
-      setTimeout(() => cards.forEach(c => c.classList.remove('playing')), tones.length * 540 + 250);
+      setTimeout(() => cards.forEach(c => c.classList.remove('playing')), tones.length * stepDelay + 400);
     });
 
     // 變調循環圖 SVG
@@ -472,18 +536,18 @@
       </svg>
     `;
 
-    // 預設例詞按鈕
+    // 預設例詞按鈕（全部皆有教育部辭典真人發音）
     const presets = [
       { poj: 'Pe̍h-ōe-jī', zh: '白話字' },
-      { poj: 'Tâi-oân-ōe', zh: '台灣話' },
-      { poj: 'hó-chia̍h', zh: '好食' },
-      { poj: 'chi̍t-pah-khó͘', zh: '一百箍' },
+      { poj: 'Tâi-pak', zh: '臺北' },
+      { poj: 'Tâi-lâm', zh: '臺南' },
+      { poj: 'hó-thiⁿ', zh: '好天' },
       { poj: 'bah-pau', zh: '肉包' },
-      { poj: 'cháu--chhut-lâi', zh: '走出來' },
+      { poj: 'tńg--lâi', zh: '轉來' },
     ];
     const presetRow = document.getElementById('sandhiPresets');
     presetRow.innerHTML = presets.map(p =>
-      `<button class="chip-btn poj-font" data-val="${esc(p.poj)}">${esc(p.poj)} (${esc(p.zh)})</button>`
+      `<button class="chip-btn poj-font" data-val="${esc(p.poj)}">🔊 ${esc(p.poj)} (${esc(p.zh)})</button>`
     ).join('');
 
     const input = document.getElementById('sandhiInput');
@@ -491,11 +555,12 @@
       b.addEventListener('click', () => {
         input.value = b.dataset.val;
         updateSandhiSim();
-        playSandhiSim();
+        playSandhiVoice();
       });
     });
 
     input.addEventListener('input', updateSandhiSim);
+    document.getElementById('playSandhiVoiceBtn').addEventListener('click', playSandhiVoice);
     document.getElementById('playSandhiBtn').addEventListener('click', playSandhiSim);
 
     document.querySelectorAll('.dialect-toggle .chip-btn').forEach(btn => {
@@ -516,6 +581,12 @@
 
   function updateSandhiSim() {
     const phrase = getNormalizedSandhiInput();
+    const voiceBtn = document.getElementById('playSandhiVoiceBtn');
+    if (voiceBtn) {
+      const hasVoice = Boolean(POJEngine.getMoeId(phrase));
+      voiceBtn.disabled = !hasVoice;
+      voiceBtn.title = hasVoice ? '播放教育部辭典真人發音' : '此自訂詞組不在內建真人音對照中，請改按「播旋律」';
+    }
     const box = document.getElementById('sandhiResult');
     if (!phrase) {
       box.innerHTML = '<p class="muted">請輸入白話字詞彙（以連字號 <code>-</code> 分隔音節）。</p>';
@@ -538,6 +609,15 @@
         </div>
       `;
     }).join('');
+  }
+
+  function playSandhiVoice() {
+    const phrase = getNormalizedSandhiInput();
+    if (!phrase) return;
+    const ok = POJEngine.playMoeAudio(phrase, {
+      onFallback: () => playSandhiSim(),
+    });
+    if (!ok) playSandhiSim();
   }
 
   function playSandhiSim() {
@@ -831,10 +911,14 @@
       showOverview();
     });
 
+    document.getElementById('inspVoiceBtn').addEventListener('click', () => {
+      if (state.inspectorWord) inspectAndPlayWord(state.inspectorWord, 'voice');
+    });
     document.getElementById('inspReplayBtn').addEventListener('click', () => {
-      if (state.inspectorWord) inspectAndPlayWord(state.inspectorWord);
+      if (state.inspectorWord) inspectAndPlayWord(state.inspectorWord, 'melody');
     });
     document.getElementById('inspCloseBtn').addEventListener('click', () => {
+      POJEngine.stopMoeAudio();
       document.getElementById('inspectorBar').hidden = true;
     });
 
