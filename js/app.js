@@ -431,12 +431,12 @@
 
     return `
       <svg class="tone-svg" viewBox="0 0 160 60" aria-hidden="true">
-        <line x1="12" y1="10" x2="148" y2="10" stroke="#E5E1D4" stroke-dasharray="3 3"/>
-        <line x1="12" y1="30" x2="148" y2="30" stroke="#E5E1D4" stroke-dasharray="3 3"/>
-        <line x1="12" y1="50" x2="148" y2="50" stroke="#E5E1D4" stroke-dasharray="3 3"/>
-        <path d="${path}" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
-        <circle cx="${x1}" cy="${y1}" r="4" fill="#FFD400" stroke="#111" stroke-width="2"/>
-        <circle cx="${x2}" cy="${y2}" r="${shortDur ? 5 : 4}" fill="${shortDur ? '#B3261E' : '#111'}"/>
+        <line x1="12" y1="10" x2="148" y2="10" stroke="#CBE3D3" stroke-dasharray="3 3"/>
+        <line x1="12" y1="30" x2="148" y2="30" stroke="#CBE3D3" stroke-dasharray="3 3"/>
+        <line x1="12" y1="50" x2="148" y2="50" stroke="#CBE3D3" stroke-dasharray="3 3"/>
+        <path d="${path}" fill="none" stroke="#103827" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="${x1}" cy="${y1}" r="4.5" fill="#24B463" stroke="#103827" stroke-width="2"/>
+        <circle cx="${x2}" cy="${y2}" r="${shortDur ? 5 : 4}" fill="${shortDur ? '#B8332A' : '#103827'}"/>
       </svg>
     `;
   }
@@ -506,54 +506,54 @@
       setTimeout(() => cards.forEach(c => c.classList.remove('playing')), tones.length * stepDelay + 400);
     });
 
-    // 變調循環圖 SVG
+    // 變調循環圖 SVG（台灣翠綠配色）
     document.getElementById('sandhiWheelBox').innerHTML = `
       <svg viewBox="0 0 340 215" width="100%" style="max-width:340px" role="img" aria-label="台語變調循環圖：1變7、7變3、3變2、2變1，5變7或3">
         <defs>
           <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="#111111"/>
+            <path d="M0,0 L8,4 L0,8 Z" fill="#103827"/>
           </marker>
         </defs>
         <!-- 5 -> 7 -->
-        <line x1="62" y1="54" x2="112" y2="54" stroke="#111" stroke-width="3" marker-end="url(#arrowHead)"/>
+        <line x1="62" y1="54" x2="112" y2="54" stroke="#103827" stroke-width="3" marker-end="url(#arrowHead)"/>
         <!-- 5 -> 3 (虛線偏泉北部腔) -->
-        <path d="M 46 80 Q 65 150 112 162" fill="none" stroke="#666" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowHead)"/>
-        <text x="26" y="138" font-size="11" fill="#555" font-weight="700">偏泉/北</text>
+        <path d="M 46 80 Q 65 150 112 162" fill="none" stroke="#4D7360" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowHead)"/>
+        <text x="26" y="138" font-size="11" fill="#3B614E" font-weight="700">偏泉/北</text>
 
         <!-- 1 -> 7 -->
-        <line x1="252" y1="54" x2="176" y2="54" stroke="#111" stroke-width="3" marker-end="url(#arrowHead)"/>
+        <line x1="252" y1="54" x2="176" y2="54" stroke="#103827" stroke-width="3" marker-end="url(#arrowHead)"/>
         <!-- 7 -> 3 -->
-        <line x1="144" y1="84" x2="144" y2="132" stroke="#111" stroke-width="3" marker-end="url(#arrowHead)"/>
+        <line x1="144" y1="84" x2="144" y2="132" stroke="#103827" stroke-width="3" marker-end="url(#arrowHead)"/>
         <!-- 3 -> 2 -->
-        <line x1="176" y1="164" x2="252" y2="164" stroke="#111" stroke-width="3" marker-end="url(#arrowHead)"/>
+        <line x1="176" y1="164" x2="252" y2="164" stroke="#103827" stroke-width="3" marker-end="url(#arrowHead)"/>
         <!-- 2 -> 1 -->
-        <line x1="284" y1="132" x2="284" y2="84" stroke="#111" stroke-width="3" marker-end="url(#arrowHead)"/>
+        <line x1="284" y1="132" x2="284" y2="84" stroke="#103827" stroke-width="3" marker-end="url(#arrowHead)"/>
 
         <!-- Nodes -->
         <g transform="translate(36,54)">
-          <circle r="24" fill="#FFF6CC" stroke="#111" stroke-width="3"/>
-          <text y="6" text-anchor="middle" font-size="20" font-weight="900">5</text>
-          <text y="-30" text-anchor="middle" font-size="12" font-weight="700">陽平 13</text>
+          <circle r="24" fill="#D9F5E3" stroke="#103827" stroke-width="3"/>
+          <text y="6" text-anchor="middle" font-size="20" font-weight="900" fill="#103827">5</text>
+          <text y="-30" text-anchor="middle" font-size="12" font-weight="700" fill="#103827">陽平 13</text>
         </g>
         <g transform="translate(144,54)">
-          <circle r="24" fill="#FFD400" stroke="#111" stroke-width="3"/>
-          <text y="6" text-anchor="middle" font-size="20" font-weight="900">7</text>
-          <text y="-30" text-anchor="middle" font-size="12" font-weight="700">陽去 33</text>
+          <circle r="24" fill="#1B8A4B" stroke="#103827" stroke-width="3"/>
+          <text y="6" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">7</text>
+          <text y="-30" text-anchor="middle" font-size="12" font-weight="700" fill="#103827">陽去 33</text>
         </g>
         <g transform="translate(284,54)">
-          <circle r="24" fill="#FFFFFF" stroke="#111" stroke-width="3"/>
-          <text y="6" text-anchor="middle" font-size="20" font-weight="900">1</text>
-          <text y="-30" text-anchor="middle" font-size="12" font-weight="700">陰平 55</text>
+          <circle r="24" fill="#FAFDFA" stroke="#103827" stroke-width="3"/>
+          <text y="6" text-anchor="middle" font-size="20" font-weight="900" fill="#103827">1</text>
+          <text y="-30" text-anchor="middle" font-size="12" font-weight="700" fill="#103827">陰平 55</text>
         </g>
         <g transform="translate(144,164)">
-          <circle r="24" fill="#FFFFFF" stroke="#111" stroke-width="3"/>
-          <text y="6" text-anchor="middle" font-size="20" font-weight="900">3</text>
-          <text y="42" text-anchor="middle" font-size="12" font-weight="700">陰去 21</text>
+          <circle r="24" fill="#FAFDFA" stroke="#103827" stroke-width="3"/>
+          <text y="6" text-anchor="middle" font-size="20" font-weight="900" fill="#103827">3</text>
+          <text y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#103827">陰去 21</text>
         </g>
         <g transform="translate(284,164)">
-          <circle r="24" fill="#FFFFFF" stroke="#111" stroke-width="3"/>
-          <text y="6" text-anchor="middle" font-size="20" font-weight="900">2</text>
-          <text y="42" text-anchor="middle" font-size="12" font-weight="700">陰上 53</text>
+          <circle r="24" fill="#FAFDFA" stroke="#103827" stroke-width="3"/>
+          <text y="6" text-anchor="middle" font-size="20" font-weight="900" fill="#103827">2</text>
+          <text y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#103827">陰上 53</text>
         </g>
       </svg>
     `;
