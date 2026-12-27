@@ -128,11 +128,22 @@ const POJEngine = (() => {
         }
       }
     } else {
-      // 鼻音成音節：m 或 ng（標在 m 或 n 上）
-      const mIdx = tokens.findIndex(tk => tk.ch.toLowerCase() === 'm');
-      const nIdx = tokens.findIndex(tk => tk.ch.toLowerCase() === 'n');
-      if (mIdx !== -1) targetIdx = mIdx;
-      else if (nIdx !== -1) targetIdx = nIdx;
+      // 鼻音成音節：ng 優先（避免 mn̂g、nńg 誤標到前面的聲母 m 或第一個 n），其次為 m
+      let ngIdx = -1;
+      for (let i = tokens.length - 2; i >= 0; i--) {
+        if (tokens[i].ch.toLowerCase() === 'n' && tokens[i + 1].ch.toLowerCase() === 'g') {
+          ngIdx = i;
+          break;
+        }
+      }
+      if (ngIdx !== -1) {
+        targetIdx = ngIdx;
+      } else {
+        const mIdx = tokens.findIndex(tk => tk.ch.toLowerCase() === 'm');
+        const nIdx = tokens.findIndex(tk => tk.ch.toLowerCase() === 'n');
+        if (mIdx !== -1) targetIdx = mIdx;
+        else if (nIdx !== -1) targetIdx = nIdx;
+      }
     }
 
     if (targetIdx === -1) return baseSyllable.normalize('NFC');
@@ -298,9 +309,15 @@ const POJEngine = (() => {
         }
       }
     } else {
-      const mIdx = chars.findIndex(c => c.toLowerCase() === 'm');
-      const nIdx = chars.findIndex(c => c.toLowerCase() === 'n');
-      target = mIdx !== -1 ? mIdx : nIdx;
+      const lowStr = baseSyllable.toLowerCase();
+      const ngIdx = lowStr.lastIndexOf('ng');
+      if (ngIdx !== -1) {
+        target = ngIdx;
+      } else {
+        const mIdx = chars.findIndex(c => c.toLowerCase() === 'm');
+        const nIdx = chars.findIndex(c => c.toLowerCase() === 'n');
+        target = mIdx !== -1 ? mIdx : nIdx;
+      }
     }
 
     if (target === -1) return baseSyllable.normalize('NFC');
@@ -519,7 +536,101 @@ const POJEngine = (() => {
   }
 
   /**
-   * 產生 ChhoeTaigi（找台語）白話字辭典外部查詢連結，方便學習者聽真人詞彙發音與看多本辭典釋義
+   * 教育部《臺灣台語常用詞辭典》真人語音查詢與播放
+   * 音檔即時連結自 https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/<folder>/<id>.mp3
+   */
+  let currentAudio = null;
+  let moeIndexLower = null;
+
+  function ensureMoeIndex() {
+    if (moeIndexLower) return moeIndexLower;
+    moeIndexLower = {};
+    if (typeof MOE_AUDIO_MAP !== 'undefined') {
+      Object.keys(MOE_AUDIO_MAP).forEach(k => {
+        moeIndexLower[k.normalize('NFC').toLowerCase()] = MOE_AUDIO_MAP[k];
+      });
+    }
+    return moeIndexLower;
+  }
+
+  function getMoeId(pojWord) {
+    if (!pojWord) return null;
+    const norm = pojWord.trim().normalize('NFC');
+    if (typeof MOE_AUDIO_MAP !== 'undefined' && MOE_AUDIO_MAP[norm]) {
+      return MOE_AUDIO_MAP[norm];
+    }
+    const idx = ensureMoeIndex();
+    return idx[norm.toLowerCase()] || null;
+  }
+
+  function getMoeAudioUrl(pojWord) {
+    const id = getMoeId(pojWord);
+    if (!id) return null;
+    const folder = Math.floor(id / 1000);
+    return `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${folder}/${id}.mp3`;
+  }
+
+  function getMoeEntryUrl(pojWord) {
+    const id = getMoeId(pojWord);
+    if (id) {
+      return `https://sutian.moe.edu.tw/zh-hant/su/${id}/`;
+    }
+    const tl = pojToTl(pojWord || '').trim();
+    return `https://sutian.moe.edu.tw/zh-hant/tshiau/?lui=tai_su&tsha=${encodeURIComponent(tl)}`;
+  }
+
+  function stopMoeAudio() {
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      currentAudio = null;
+    }
+  }
+
+  /**
+   * 播放教育部辭典真人錄音；若無對應音檔或播放失敗則回傳 false（可自動改播聲調旋律）
+   */
+  function playMoeAudio(pojWord, { onStart, onEnd, onFallback } = {}) {
+    const url = getMoeAudioUrl(pojWord);
+    if (!url) {
+      if (onFallback) onFallback();
+      return false;
+    }
+    stopMoeAudio();
+    const audio = new Audio(url);
+    audio.preload = 'auto';
+    currentAudio = audio;
+
+    if (onStart) onStart(url);
+
+    audio.addEventListener('ended', () => {
+      if (currentAudio === audio) currentAudio = null;
+      if (onEnd) onEnd();
+    });
+
+    audio.addEventListener('error', () => {
+      if (currentAudio === audio) currentAudio = null;
+      if (onEnd) onEnd();
+      if (onFallback) onFallback();
+    });
+
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (currentAudio === audio) currentAudio = null;
+        if (onEnd) onEnd();
+        if (onFallback) onFallback();
+      });
+    }
+    return true;
+  }
+
+  /**
+   * 產生 ChhoeTaigi（找台語）白話字辭典外部查詢連結，方便學習者看多本白話字辭典釋義
    */
   function getDictionaryUrl(pojWord) {
     const clean = pojWord.replace(/--/g, '-').trim();
@@ -537,6 +648,11 @@ const POJEngine = (() => {
     analyzeSandhi,
     playTone,
     playPhraseMelody,
+    getMoeId,
+    getMoeAudioUrl,
+    getMoeEntryUrl,
+    playMoeAudio,
+    stopMoeAudio,
     getDictionaryUrl,
   };
 })();
