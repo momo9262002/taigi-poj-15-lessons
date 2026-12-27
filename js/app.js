@@ -180,8 +180,8 @@
       <div class="detail-section">
         <h2 class="detail-section-title">互動白話字音素與例詞卡（點擊例詞即播教育部真人發音）</h2>
         <div class="cards-grid">
-          ${lesson.cards.map(card => `
-            <article class="sound-card">
+          ${lesson.cards.map((card, cIdx) => `
+            <article class="sound-card" data-card-idx="${cIdx}">
               <div class="sound-card-head">
                 <div class="sound-poj poj-font">${esc(card.poj)}</div>
                 <div class="sound-meta">
@@ -190,17 +190,19 @@
                 </div>
               </div>
               <p class="sound-tip">${esc(card.tip)}</p>
-              ${card.toneDemo ? `
-                <div class="tone-demo-row">
+              <div class="tone-demo-row">
+                ${card.toneDemo ? `
                   <button class="btn btn-primary btn-sm tone-voice-btn" data-tone="${card.toneDemo}">🔊 聽真人示範（${esc(POJEngine.TONE_INFO[card.toneDemo].sample)} ${esc(POJEngine.TONE_INFO[card.toneDemo].hanzi)}）</button>
                   <button class="btn btn-sm tone-demo-btn" data-tone="${card.toneDemo}">🎵 五度音高</button>
-                </div>
-              ` : ''}
+                ` : `
+                  <button class="btn btn-primary btn-sm card-play-all-btn" data-card-idx="${cIdx}">🔊 連播本卡例詞</button>
+                `}
+              </div>
               <div class="examples-list">
-                ${card.examples.map(ex => {
+                ${card.examples.map((ex, eIdx) => {
                   const hasVoice = Boolean(POJEngine.getMoeId(ex.poj));
                   return `
-                    <button class="ex-btn" data-poj="${esc(ex.poj)}" data-hanzi="${esc(ex.hanzi)}" data-zh="${esc(ex.zh)}">
+                    <button class="ex-btn" data-ex-idx="${eIdx}" data-poj="${esc(ex.poj)}" data-hanzi="${esc(ex.hanzi)}" data-zh="${esc(ex.zh)}">
                       <span class="ex-top">
                         <span class="ex-poj poj-font">${hasVoice ? '<span class="spk" aria-hidden="true">🔊</span> ' : ''}${esc(ex.poj)}</span>
                         <span class="ex-hanzi">${esc(ex.hanzi)}</span>
@@ -284,6 +286,26 @@
     container.querySelectorAll('.tone-demo-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         POJEngine.playTone(Number(btn.dataset.tone));
+      });
+    });
+
+    container.querySelectorAll('.card-play-all-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cardEl = btn.closest('.sound-card');
+        const exBtns = [...cardEl.querySelectorAll('.ex-btn')];
+        const words = exBtns.map(b => b.dataset.poj);
+        btn.classList.add('is-playing');
+        btn.textContent = '🔊 連播中…';
+        POJEngine.playVoiceSequence(words, {
+          onStep: (idx) => {
+            exBtns.forEach((b, i) => b.classList.toggle('is-speaking', i === idx));
+          },
+          onDone: () => {
+            exBtns.forEach(b => b.classList.remove('is-speaking'));
+            btn.classList.remove('is-playing');
+            btn.textContent = '🔊 連播本卡例詞';
+          },
+        });
       });
     });
 
@@ -583,9 +605,9 @@
     const phrase = getNormalizedSandhiInput();
     const voiceBtn = document.getElementById('playSandhiVoiceBtn');
     if (voiceBtn) {
-      const hasVoice = Boolean(POJEngine.getMoeId(phrase));
-      voiceBtn.disabled = !hasVoice;
-      voiceBtn.title = hasVoice ? '播放教育部辭典真人發音' : '此自訂詞組不在內建真人音對照中，請改按「播旋律」';
+      voiceBtn.disabled = !phrase;
+      const isWhole = Boolean(POJEngine.getMoeId(phrase));
+      voiceBtn.title = isWhole ? '播放教育部辭典整詞真人發音' : '依變調後音節串流教育部真人發音';
     }
     const box = document.getElementById('sandhiResult');
     if (!phrase) {
@@ -614,10 +636,20 @@
   function playSandhiVoice() {
     const phrase = getNormalizedSandhiInput();
     if (!phrase) return;
-    const ok = POJEngine.playMoeAudio(phrase, {
-      onFallback: () => playSandhiSim(),
+    const cards = document.querySelectorAll('#sandhiResult .syl-card');
+    const isWhole = Boolean(POJEngine.getMoeId(phrase));
+    POJEngine.speakPojText(phrase, state.dialect, {
+      onStep: (idx) => {
+        if (isWhole) {
+          cards.forEach(c => c.classList.add('active-play'));
+        } else {
+          cards.forEach((c, i) => c.classList.toggle('active-play', i === idx));
+        }
+      },
+      onDone: () => {
+        cards.forEach(c => c.classList.remove('active-play'));
+      },
     });
-    if (!ok) playSandhiSim();
   }
 
   function playSandhiSim() {
@@ -712,6 +744,21 @@
       }
     });
 
+    document.getElementById('speakConvBtn').addEventListener('click', () => {
+      const pojStr = state.convMode === 'poj2tl' ? convInput.value : convOutput.value;
+      const firstClause = pojStr.split(/[,，.。!！?？]/)[0].trim();
+      if (!firstClause) return;
+      const btn = document.getElementById('speakConvBtn');
+      btn.classList.add('is-playing');
+      btn.textContent = '🔊 朗讀中…';
+      POJEngine.speakPojText(firstClause, state.dialect, {
+        onDone: () => {
+          btn.classList.remove('is-playing');
+          btn.textContent = '🔊 真人朗讀';
+        },
+      });
+    });
+
     document.getElementById('playConvBtn').addEventListener('click', () => {
       const pojStr = state.convMode === 'poj2tl' ? convInput.value : convOutput.value;
       const firstClause = pojStr.split(/[,，.。!！?？]/)[0].trim();
@@ -720,34 +767,63 @@
 
     applyConvMode('tl2poj');
 
-    // 聲母速查表
+    // 聲母速查表（點擊播真人例詞，點課號跳轉）
     document.getElementById('initialsRef').innerHTML = POJ_REFERENCE.initials.map(grp => `
       <div class="ref-group">
-        <h3 class="ref-group-title">${esc(grp.group)}</h3>
+        <div class="ref-group-head">
+          <h3 class="ref-group-title">${esc(grp.group)}</h3>
+          <button class="ref-lesson-link" data-jump="${grp.items[0].lesson}">進第 ${grp.items[0].lesson} 課 →</button>
+        </div>
         <div class="ref-chips">
-          ${grp.items.map(it => `
-            <button class="ref-chip" data-jump="${it.lesson}">
-              <strong class="poj-font">${esc(it.poj)}</strong>
-              <small>${esc(it.ipa)}・${esc(it.ex)}</small>
-            </button>
-          `).join('')}
+          ${grp.items.map(it => {
+            const sampleWord = it.ex.split(/\s+/)[0];
+            return `
+              <button class="ref-chip" data-speak="${esc(sampleWord)}" title="點擊播放「${esc(it.ex)}」教育部真人發音">
+                <span class="spk" aria-hidden="true">🔊</span>
+                <strong class="poj-font">${esc(it.poj)}</strong>
+                <small>${esc(it.ipa)}・${esc(it.ex)}</small>
+              </button>
+            `;
+          }).join('')}
         </div>
       </div>
     `).join('');
 
-    // 韻母速查表
+    // 韻母速查表（點擊播該韻母的教育部真人示範音節，點課號跳轉）
     document.getElementById('finalsRef').innerHTML = POJ_REFERENCE.finals.map(grp => `
       <div class="ref-group">
-        <h3 class="ref-group-title">${esc(grp.group)}（第 ${grp.lesson} 課）</h3>
+        <div class="ref-group-head">
+          <h3 class="ref-group-title">${esc(grp.group)}</h3>
+          <button class="ref-lesson-link" data-jump="${grp.lesson}">進第 ${grp.lesson} 課 →</button>
+        </div>
         <div class="ref-chips">
-          ${grp.items.map(item => `
-            <button class="ref-chip" data-jump="${grp.lesson}">
-              <strong class="poj-font">${esc(item)}</strong>
-            </button>
-          `).join('')}
+          ${grp.items.map(item => {
+            const demo = POJEngine.findDemoForFinal(item) || item;
+            return `
+              <button class="ref-chip" data-speak="${esc(demo)}" title="點擊播放示範音「${esc(demo)}」">
+                <span class="spk" aria-hidden="true">🔊</span>
+                <strong class="poj-font">${esc(item)}</strong>
+                ${demo !== item ? `<small class="poj-font">(${esc(demo)})</small>` : ''}
+              </button>
+            `;
+          }).join('')}
         </div>
       </div>
     `).join('');
+
+    document.querySelectorAll('[data-speak]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const word = btn.dataset.speak;
+        btn.classList.add('is-speaking');
+        POJEngine.playMoeAudio(word, {
+          onEnd: () => btn.classList.remove('is-speaking'),
+          onFallback: () => {
+            POJEngine.playPhraseMelody(word, state.dialect);
+            setTimeout(() => btn.classList.remove('is-speaking'), 420);
+          },
+        });
+      });
+    });
 
     document.querySelectorAll('[data-jump]').forEach(btn => {
       btn.addEventListener('click', () => openLesson(Number(btn.dataset.jump)));
