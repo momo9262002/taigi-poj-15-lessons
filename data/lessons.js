@@ -25,8 +25,8 @@ const POJ_LESSONS = [
     cards: [
       { poj: 'Pe̍h-ōe-jī', ipa: '[peʔ⁴⁻³² ue³³⁻²¹ dzi³³]', label: '白話字', tip: '三個音節用連字號相連，寫本調、唸變調。', examples: [
         { poj: 'Pe̍h-ōe-jī', hanzi: '白話字', zh: '台語白話字' },
-        { poj: 'Tâi-gí', hanzi: '台語', zh: '台灣台語' },
-        { poj: 'Tâi-oân-ōe', hanzi: '台灣話', zh: '台灣話' },
+        { poj: 'Tâi-pak', hanzi: '臺北', zh: '台北' },
+        { poj: 'Tâi-lâm', hanzi: '臺南', zh: '台南' },
       ]},
       { poj: 'o vs o͘', ipa: '[o / ə] vs [ɔ]', label: '雙 o 區別', tip: 'o 嘴唇較收攏；o͘ 嘴型張得更圓更開。', examples: [
         { poj: 'hó', hanzi: '好', zh: '好' },
@@ -122,7 +122,7 @@ const POJ_LESSONS = [
     ],
     cards: [
       { poj: 'a', ipa: '[a]', label: '低央不圓唇', tip: '嘴巴自然張大，同華語「阿」。', examples: [
-        { poj: 'a-pa', hanzi: '阿爸', zh: '爸爸' },
+        { poj: 'a-pah', hanzi: '阿爸', zh: '爸爸' },
         { poj: 'pa', hanzi: '巴', zh: '乾肉／巴' },
         { poj: 'chha', hanzi: '差', zh: '差別' },
       ]},
@@ -268,9 +268,9 @@ const POJ_LESSONS = [
         { poj: 'khang', hanzi: '空', zh: '洞／空隙' },
       ]},
       { poj: 'ng', ipa: '[ŋ]', label: '舌根鼻音', tip: '舌根貼住軟顎，氣流全從鼻腔送出；可作聲母也能獨立成音節（如 n̂g 黃）。', examples: [
-        { poj: 'ngá', hanzi: '雅', zh: '優雅' },
+        { poj: 'ngá-khì', hanzi: '雅氣', zh: '優雅大方' },
         { poj: 'ngē', hanzi: '硬', zh: '堅硬' },
-        { poj: 'Ngô͘', hanzi: '吳', zh: '姓氏吳' },
+        { poj: 'ngô͘-tông', hanzi: '梧桐', zh: '梧桐樹' },
         { poj: 'ngiâ', hanzi: '迎', zh: '迎接' },
       ]},
       { poj: 'g', ipa: '[ɡ]', label: '濁舌根塞音', tip: '舌根抵軟顎，同時聲帶先振動發聲（似英文 go 的 g）。', examples: [
@@ -356,7 +356,7 @@ const POJ_LESSONS = [
         { poj: 'ài', hanzi: '愛', zh: '愛／想要' },
         { poj: 'au', hanzi: '甌', zh: '杯子' },
         { poj: 'óa', hanzi: '倚', zh: '靠近' },
-        { poj: 'iāu', hanzi: '要', zh: '重要' },
+        { poj: 'iàu-kín', hanzi: '要緊', zh: '重要／要緊' },
       ]},
     ],
     quiz: [
@@ -378,7 +378,7 @@ const POJ_LESSONS = [
     ],
     cards: [
       { poj: 'ai / au', ipa: '[ai / au]', label: '前響雙元音', tip: '由響亮的 a 滑向 i 或 u，調號標在 a。', examples: [
-        { poj: 'Tâi-oân', hanzi: '台灣', zh: '台灣' },
+        { poj: 'Tâi-lâm', hanzi: '臺南', zh: '台南' },
         { poj: 'hái', hanzi: '海', zh: '大海' },
         { poj: 'thâu', hanzi: '頭', zh: '頭' },
         { poj: 'káu', hanzi: '狗', zh: '狗' },
@@ -405,7 +405,7 @@ const POJ_LESSONS = [
         { poj: 'chiáu', hanzi: '鳥', zh: '鳥' },
         { poj: 'niau', hanzi: '貓', zh: '貓' },
         { poj: 'koài', hanzi: '怪', zh: '奇怪' },
-        { poj: 'oāi', hanzi: '歪', zh: '歪斜' },
+        { poj: 'oai', hanzi: '歪', zh: '歪斜' },
       ]},
     ],
     quiz: [
@@ -430,12 +430,12 @@ const POJ_LESSONS = [
         { poj: 'saⁿ', hanzi: '衫／三', zh: '衣服／數字三' },
         { poj: 'phīⁿ', hanzi: '鼻', zh: '鼻子' },
         { poj: 'tīⁿ', hanzi: '甜', zh: '甜味' },
-        { poj: 'sēⁿ', hanzi: '姓', zh: '姓氏（漳腔）' },
+        { poj: 'sèⁿ', hanzi: '姓', zh: '姓氏（漳腔）' },
       ]},
-      { poj: 'aiⁿ / iauⁿ', ipa: '[ãĩ / ĩãũ]', label: '複元音鼻化', tip: '整個複元音滑動過程都保持鼻腔共鳴。', examples: [
+      { poj: 'aiⁿ / oaⁿ', ipa: '[ãĩ / ũã]', label: '複元音鼻化', tip: '整個複元音滑動過程都保持鼻腔共鳴。', examples: [
         { poj: 'pháiⁿ', hanzi: '歹', zh: '不好／壞' },
-        { poj: 'cháiⁿ-iūⁿ', hanzi: '怎樣', zh: '怎麼樣' },
-        { poj: 'kàiⁿ', hanzi: '肩', zh: '用肩扛起' },
+        { poj: 'chóaⁿ-iūⁿ', hanzi: '怎樣', zh: '怎麼樣' },
+        { poj: 'koaⁿ', hanzi: '官／肝', zh: '官員／肝臟' },
       ]},
       { poj: 'iaⁿ / iuⁿ', ipa: '[ĩã / ĩũ]', label: 'i 介音鼻化', tip: '非常高頻！像「兄 hiaⁿ」、「影 iáⁿ」、「羊 iûⁿ」、「想 siūⁿ」。', examples: [
         { poj: 'iáⁿ', hanzi: '影', zh: '影子／電影' },
@@ -443,11 +443,11 @@ const POJ_LESSONS = [
         { poj: 'iûⁿ', hanzi: '羊', zh: '山羊／綿羊' },
         { poj: 'siūⁿ', hanzi: '想', zh: '思考／想念' },
       ]},
-      { poj: 'oaⁿ / uiⁿ / iauⁿ', ipa: '[ũã / ũĩ / ĩãũ]', label: 'o/u/三元音鼻化', tip: '注意 oaⁿ 調號標在 o（khòaⁿ、óaⁿ）；uiⁿ 調號標在 u（kūiⁿ）。', examples: [
+      { poj: 'oaⁿ / uiⁿ / iauⁿ', ipa: '[ũã / ũĩ / ĩãũ]', label: 'o/u/三元音鼻化', tip: '注意 oaⁿ 調號標在 o（khòaⁿ、óaⁿ）；uiⁿ 調號標在 u（m̄-kūiⁿ / hūiⁿ）。', examples: [
         { poj: 'soaⁿ', hanzi: '山', zh: '山脈' },
         { poj: 'khòaⁿ', hanzi: '看', zh: '觀看' },
         { poj: 'óaⁿ', hanzi: '碗', zh: '飯碗' },
-        { poj: 'kūiⁿ', hanzi: '縣', zh: '縣市' },
+        { poj: 'koān-chhī', hanzi: '縣市', zh: '縣市' },
       ]},
     ],
     quiz: [
@@ -472,7 +472,7 @@ const POJ_LESSONS = [
         { poj: 'lâm', hanzi: '南', zh: '南方' },
         { poj: 'sim', hanzi: '心', zh: '心' },
         { poj: 'kim', hanzi: '金', zh: '黃金' },
-        { poj: 'som', hanzi: '參', zh: '人參' },
+        { poj: 'jîn-sim', hanzi: '人參', zh: '人參' },
       ]},
       { poj: 'iam', ipa: '[iam]', label: 'i 介音 + am', tip: 'i 快速滑向 a，最後雙唇閉合成 m。', examples: [
         { poj: 'tiám', hanzi: '點', zh: '點鐘／點心' },
@@ -487,10 +487,9 @@ const POJ_LESSONS = [
       ]},
       { poj: 'ian / oan', ipa: '[iɛn / uan]', label: '介音 + an（調標 a）', tip: 'ian 的 a 聽起來偏 [ɛ]（類似煙）；oan 有子音尾，調號標在 a（Tâi-oân、goán）！', examples: [
         { poj: 'tiān', hanzi: '電', zh: '電力' },
-        { poj: 'thiⁿ-pêng', hanzi: '天平', zh: '（對照）' },
-        { poj: 'Tâi-oân', hanzi: '台灣', zh: '台灣' },
+        { poj: 'koān-tiúⁿ', hanzi: '縣長', zh: '縣長' },
         { poj: 'goán', hanzi: '阮', zh: '我們（排除聽者）' },
-      ].filter((_, i) => i !== 1)},
+      ]},
     ],
     quiz: [
       { q: '唸完「心（sim）」與「新（sin）」時，嘴型有什麼明顯不同？', options: ['sim 結束時雙唇閉合，sin 結束時舌尖抵齒齦、嘴微開', '兩者嘴型完全相同', 'sin 要閉嘴，sim 要張嘴', 'sim 是入聲字'], answer: 0, explain: '-m 是雙唇鼻音尾（必閉唇），-n 是舌尖鼻音尾（舌尖抵齒齦）。' },
@@ -528,10 +527,10 @@ const POJ_LESSONS = [
       ]},
       { poj: 'iang / iong / oang', ipa: '[iaŋ / iɔŋ / uaŋ]', label: '介音 + ng', tip: '由 i 或 o 快速滑向主母音，再以舌根鼻音 -ng 收尾。', examples: [
         { poj: 'siōng', hanzi: '上', zh: '最／上' },
-        { poj: 'tiong', hanzi: '中', zh: '中央' },
-        { poj: 'hiông', hanzi: '雄', zh: '英雄／高雄' },
-        { poj: 'chhiang', hanzi: '昌（白讀罕用）', zh: '（介音示範）' },
-      ].slice(0, 3).concat([{ poj: 'liâng', hanzi: '涼', zh: '涼爽' }])},
+        { poj: 'Tâi-tiong', hanzi: '臺中', zh: '台中' },
+        { poj: 'Ko-hiông', hanzi: '高雄', zh: '高雄' },
+        { poj: 'liâng', hanzi: '涼', zh: '涼爽' },
+      ]},
       { poj: 'ng (成音節)', ipa: '[ŋ̍]', label: '自成音節的 ng（調標 n）', tip: '沒有任何母音字母，直接用舌根鼻音唱出聲調，調號標在 n 上！', examples: [
         { poj: 'n̂g', hanzi: '黃', zh: '黃色' },
         { poj: 'mn̂g', hanzi: '門', zh: '大門' },
@@ -577,8 +576,8 @@ const POJ_LESSONS = [
       ]},
       { poj: 'aⁿh / hm̍h', ipa: '[ãʔ / hm̩ʔ]', label: '鼻化與擬聲入聲', tip: '保持鼻腔共鳴並用喉嚨短促煞車，常見於語氣詞與應答詞。', examples: [
         { poj: 'haⁿh', hanzi: '啥／哈', zh: '疑問語氣詞' },
-        { poj: 'hm̍h', hanzi: '哼', zh: '嘆氣／應聲' },
-        { poj: 'hⁿh', hanzi: '嗯', zh: '短促應答聲' },
+        { poj: 'haiⁿ', hanzi: '哼', zh: '哼聲／嘆氣' },
+        { poj: '--hngh', hanzi: '哼', zh: '輕聲應答語氣' },
       ]},
     ],
     quiz: [
@@ -600,10 +599,9 @@ const POJ_LESSONS = [
     cards: [
       { poj: '-p (ap / ip / iap)', ipa: '[ap̚ / ip̚ / iap̚]', label: '雙唇入聲尾（對應 -m）', tip: '結束時上下嘴唇迅速閉緊停住，不爆破吐氣！', examples: [
         { poj: 'cha̍p', hanzi: '十', zh: '數字十（第8聲）' },
-        { poj: 'lip', hanzi: '（參考）', zh: '—' },
         { poj: 'ji̍p', hanzi: '入', zh: '進入（第8聲）' },
-        { poj: 'ia̍p', hanzi: '葉', zh: '葉子（文讀）' },
-      ].filter((_, i) => i !== 1)},
+        { poj: 'chiap', hanzi: '汁', zh: '湯汁／果汁（第4聲）' },
+      ]},
       { poj: '-t (at / it / ut / iat / oat)', ipa: '[at̚ / it̚ / ut̚ / iɛt̚ / uat̚]', label: '舌尖入聲尾（對應 -n）', tip: '結束時舌尖迅速抵住上齒齦停住，嘴微開不吐氣！', examples: [
         { poj: 'it', hanzi: '一', zh: '第一（文讀）' },
         { poj: 'chi̍t', hanzi: '一', zh: '一個（白讀）' },
@@ -642,28 +640,28 @@ const POJ_LESSONS = [
       { no: '三疊詞', title: '三疊形容詞（âng-âng-âng 紅紅紅）', desc: '第一字加強讀變調（如陽平 5 常拉高為類似第 5 聲或第 9 聲強調），第二字一般變調，第三字維持本調。' },
     ],
     cards: [
-      { poj: '1 → 7 → 3 → 2 → 1', ipa: '舒聲循環', label: '四大舒聲循環變調', tip: '點擊例詞聆聽實際「前字變調＋尾字本調」的真實旋律！', examples: [
-        { poj: 'Tâi-oân', hanzi: '台灣', zh: '5(變7) + 5(本)' },
-        { poj: 'Tâi-gí', hanzi: '台語', zh: '5(變7) + 2(本)' },
-        { poj: 'hó-chia̍h', hanzi: '好食', zh: '2(變1) + 8(本)' },
+      { poj: '1 → 7 → 3 → 2 → 1', ipa: '舒聲循環', label: '四大舒聲循環變調', tip: '點擊例詞聆聽教育部真人語音與實際變調旋律！', examples: [
+        { poj: 'Tâi-lâm', hanzi: '臺南', zh: '5(變7) + 5(本)' },
+        { poj: 'hó-thiⁿ', hanzi: '好天', zh: '2(變1) + 1(本)' },
+        { poj: 'hó-sè', hanzi: '好勢', zh: '2(變1) + 3(本)' },
         { poj: 'kàu-su', hanzi: '教師', zh: '3(變2) + 1(本)' },
       ]},
       { poj: '4(-p/t/k) ↔ 8(-p/t/k)', ipa: '塞音入聲互換', label: 'p / t / k 入聲互變', tip: '中短促(4)與高短促(8)互相對調，韻尾依然緊閉保留。', examples: [
-        { poj: 'chi̍t-pah', hanzi: '一百', zh: '8(變4) + 4(本)' },
+        { poj: 'cha̍p-chn̂g', hanzi: '十全', zh: '8(變4) + 5(本)' },
         { poj: 'kok-ka', hanzi: '國家', zh: '4(變8) + 1(本)' },
         { poj: 'ba̍k-chiu', hanzi: '目睭', zh: '8(變4) + 1(本)' },
-        { poj: 'cha̍p-gō͘', hanzi: '十五', zh: '8(變4) + 7(本)' },
+        { poj: 'Tâi-pak', hanzi: '臺北', zh: '5(變7) + 4(本)' },
       ]},
       { poj: '4(-h)→2 / 8(-h)→3', ipa: '喉塞音脫落', label: '-h 入聲變舒聲', tip: '喉塞音 -h 消失不見！第 4 聲變高降(2)，第 8 聲變低降(3)。', examples: [
         { poj: 'Pe̍h-ōe-jī', hanzi: '白話字', zh: '8(-h→3) + 7(→3) + 7(本)' },
         { poj: 'bah-pau', hanzi: '肉包', zh: '4(-h→2) + 1(本)' },
-        { poj: 'o̍h-tông', hanzi: '學堂', zh: '8(-h→3) + 5(本)' },
+        { poj: 'o̍h-tn̂g', hanzi: '學堂', zh: '8(-h→3) + 5(本)' },
         { poj: 'toh-téng', hanzi: '桌頂', zh: '4(-h→2) + 2(本)' },
       ]},
       { poj: '詞尾 --輕聲', ipa: '前保本調＋後輕短', label: '雙連字號 -- 輕聲', tip: '白話字用 -- 明確標示輕聲邊界，讀起來絕不混淆！', examples: [
-        { poj: 'lâi--ah', hanzi: '來矣', zh: 'lâi 保持第5聲本調' },
-        { poj: 'khì--lah', hanzi: '去啦', zh: 'khì 保持第3聲本調' },
-        { poj: 'cháu--chhut-lâi', hanzi: '走出來', zh: 'cháu 保第2聲，後全輕讀' },
+        { poj: 'tńg--lâi', hanzi: '轉來', zh: 'tńg 保持第2聲本調' },
+        { poj: 'kòe--lâi', hanzi: '過來', zh: 'kòe 保持第3聲本調' },
+        { poj: 'lāi-hâng--ê', hanzi: '內行的', zh: 'hâng 保第5聲，ê 輕讀' },
       ]},
     ],
     quiz: [
