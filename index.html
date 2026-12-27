@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>台語白話字 POJ 15 課 — 從零開始學 Pe̍h-ōe-jī</title>
+  <meta name="description" content="從零開始 15 課學會台語白話字（Pe̍h-ōe-jī / POJ）：白話字規則、八個聲調、單元音 o͘/o、聲母、複元音、鼻化元音 ⁿ、鼻音尾與入聲、變調模擬與臺羅雙向轉換。">
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#lessons" class="brand" id="brandHome" aria-label="回到 15 課總覽">
+          <span class="brand-badge">POJ</span>
+          <span class="brand-text">
+            <strong>台語白話字 15 課</strong>
+            <small class="poj-font">Pe̍h-ōe-jī 自學堂</small>
+          </span>
+        </a>
+        <nav class="nav-tabs" role="tablist" aria-label="主導覽">
+          <button class="nav-btn active" data-tab="lessons" role="tab" aria-selected="true">15 課總覽</button>
+          <button class="nav-btn" data-tab="tones" role="tab" aria-selected="false">聲調與變調</button>
+          <button class="nav-btn" data-tab="reference" role="tab" aria-selected="false">總表與轉換</button>
+          <button class="nav-btn" data-tab="quiz" role="tab" aria-selected="false">綜合測驗</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- 分頁一：15 課總覽與單課詳情 -->
+      <section id="view-lessons" class="view active" aria-label="15 課學習區">
+        <div id="lesson-overview">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="accent-bar" aria-hidden="true"></span>
+              <div>
+                <h1>從零開始，15 課</h1>
+                <p class="section-sub">以正統台語白話字（<span class="poj-font">Pe̍h-ōe-jī</span>）系統設計，點擊任一課立即互動學習與練音</p>
+              </div>
+            </div>
+            <div class="progress-pill" id="progressSummary" aria-live="polite">
+              <span class="progress-text">已完成 <strong>0 / 15</strong> 課</span>
+              <span class="progress-track"><span class="progress-fill" id="progressFill"></span></span>
+            </div>
+          </div>
+
+          <div class="lesson-grid" id="lessonGrid" role="list"></div>
+        </div>
+
+        <div id="lesson-detail" class="lesson-detail" hidden></div>
+      </section>
+
+      <!-- 分頁二：聲調與變調實驗室 -->
+      <section id="view-tones" class="view" hidden aria-label="互動聲調與變調實驗室">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="accent-bar" aria-hidden="true"></span>
+            <div>
+              <h1>互動聲調與變調實驗室</h1>
+              <p class="section-sub">聆聽五度標調旋律，並即時模擬白話字詞彙的本調與變調</p>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="playAllTonesBtn">▶ 依序聽八個聲調</button>
+        </div>
+
+        <div class="tone-grid" id="toneLabGrid"></div>
+
+        <div class="sandhi-workbench">
+          <div class="panel sandhi-wheel-panel">
+            <h2>台語變調循環圖</h2>
+            <p class="muted">除詞尾（與 <code>--</code> 輕聲前）讀本調外，其餘音節依下列箭頭轉換：</p>
+            <div class="wheel-wrap" id="sandhiWheelBox"></div>
+            <div class="entering-rules">
+              <div class="mini-rule">
+                <strong>入聲收 -p / -t / -k</strong>
+                <span>第 4 聲 ⇄ 第 8 聲（互變，短促保留）</span>
+              </div>
+              <div class="mini-rule">
+                <strong>入聲收 -h（喉塞音脫落）</strong>
+                <span>4(-h) → 第 2 聲（高降）／ 8(-h) → 第 3 聲（低降）</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel sandhi-sim-panel">
+            <div class="sim-header">
+              <h2>白話字變調模擬器</h2>
+              <div class="dialect-toggle" role="radiogroup" aria-label="第 5 聲變調腔調">
+                <button class="chip-btn active" data-dialect="south">通行／南部 (5→7)</button>
+                <button class="chip-btn" data-dialect="north">偏泉／北部 (5→3)</button>
+              </div>
+            </div>
+
+            <div class="sim-input-row">
+              <input type="text" id="sandhiInput" class="poj-input poj-font" value="Pe̍h-ōe-jī" placeholder="輸入白話字，如 Tâi-oân-ōe 或數字調號 Tai5-oan5-oe7">
+              <button class="btn btn-dark" id="playSandhiBtn">▶ 播變調旋律</button>
+            </div>
+
+            <div class="preset-row" id="sandhiPresets"></div>
+
+            <div class="sandhi-result" id="sandhiResult" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁三：POJ 總表與臺羅轉換器 -->
+      <section id="view-reference" class="view" hidden aria-label="POJ 拼讀總表與轉換工具">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="accent-bar" aria-hidden="true"></span>
+            <div>
+              <h1>POJ 拼讀總表 &amp; 轉換工具</h1>
+              <p class="section-sub">支援臺羅（TL）↔ 白話字（POJ）即時轉換，與數字調號自動標調</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="converter-card panel">
+          <div class="conv-tabs">
+            <button class="chip-btn active" data-conv="tl2poj">臺羅 (TL) → 白話字 (POJ)</button>
+            <button class="chip-btn" data-conv="poj2tl">白話字 (POJ) → 臺羅 (TL)</button>
+            <button class="chip-btn" data-conv="num2poj">數字調號 → 白話字 (POJ)</button>
+          </div>
+
+          <div class="conv-grid">
+            <div class="conv-col">
+              <label for="convInput" id="convInputLabel">輸入臺羅（例如：Guá ài Tâi-gí, tsuí tsin hó-lim）</label>
+              <textarea id="convInput" class="poj-textarea poj-font" rows="3" placeholder="在此輸入羅馬字...">Guá ài Tâi-oân-uē, tsi̍t-pue tsuí tsin hó-lim!</textarea>
+              <div class="conv-samples" id="convSamples"></div>
+            </div>
+            <div class="conv-col">
+              <div class="conv-out-head">
+                <label for="convOutput" id="convOutputLabel">轉換結果（正統白話字 POJ）</label>
+                <div class="conv-actions">
+                  <button class="btn btn-sm" id="playConvBtn">▶ 聽旋律</button>
+                  <button class="btn btn-sm" id="copyConvBtn">複製結果</button>
+                </div>
+              </div>
+              <textarea id="convOutput" class="poj-textarea poj-font output-box" rows="3" readonly></textarea>
+              <p class="conv-note">自動處理 <code>ts/tsh→ch/chh</code>、<code>oo→o͘</code>、<code>ua/ue→oa/oe</code>、<code>ing/ik→eng/ek</code>、<code>nn→ⁿ</code> 與正統 POJ 標調位置（如 <code>góa</code>、<code>chúi</code>、<code>goán</code>、<code>oa̍h</code>）。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-two-col">
+          <div class="panel">
+            <h2>18 聲母速查（點擊跳轉課程）</h2>
+            <div id="initialsRef"></div>
+          </div>
+          <div class="panel">
+            <h2>韻母分類速查（點擊跳轉課程）</h2>
+            <div id="finalsRef"></div>
+          </div>
+        </div>
+
+        <div class="panel compare-panel">
+          <h2>白話字（POJ）與臺羅（TL）核心差異速查表</h2>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>項目</th>
+                  <th>白話字（POJ）</th>
+                  <th>教育部臺羅（TL）</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁四：綜合隨堂測驗 -->
+      <section id="view-quiz" class="view" hidden aria-label="白話字綜合測驗">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="accent-bar" aria-hidden="true"></span>
+            <div>
+              <h1>白話字綜合隨堂測驗</h1>
+              <p class="section-sub">檢驗你對白話字規則、聲調標記、聲韻母與變調的掌握度</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel quiz-arena" id="quizArena"></div>
+      </section>
+    </main>
+
+    <!-- 浮動詞彙語音拆解條 -->
+    <div id="inspectorBar" class="inspector-bar" hidden role="region" aria-label="詞彙解析播放器">
+      <div class="inspector-inner">
+        <div class="inspector-word">
+          <strong class="poj-font" id="inspPoj"></strong>
+          <span id="inspHanzi"></span>
+          <small id="inspZh"></small>
+        </div>
+        <div class="inspector-syllables" id="inspSyllables"></div>
+        <div class="inspector-actions">
+          <button class="btn btn-primary btn-sm" id="inspReplayBtn">▶ 重播旋律</button>
+          <a class="btn btn-sm" id="inspDictLink" target="_blank" rel="noopener noreferrer">辭典真人音 ↗</a>
+          <button class="icon-close" id="inspCloseBtn" aria-label="關閉">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p><strong>台語白話字 POJ 15 課自學堂</strong> — 獨立設計製作之開源台語白話字（<span class="poj-font">Pe̍h-ōe-jī</span>）互動教學網頁。</p>
+        <p class="footer-sub">內建五度標調旋律合成器與臺羅雙向轉換器；點擊單詞可外連 <a href="https://chhoe.taigi.info/" target="_blank" rel="noopener noreferrer">ChhoeTaigi 找台語</a> 查閱多本白話字辭典與真人語音。</p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="data/lessons.js"></script>
+  <script src="js/poj-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
