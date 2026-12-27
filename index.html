@@ -62,10 +62,16 @@
             <span class="accent-bar" aria-hidden="true"></span>
             <div>
               <h1>互動聲調與變調實驗室</h1>
-              <p class="section-sub">聆聽五度標調旋律，並即時模擬白話字詞彙的本調與變調</p>
+              <p class="section-sub">即時串流教育部辭典真人發音，並可切換五度標調旋律與模擬變調</p>
             </div>
           </div>
-          <button class="btn btn-primary" id="playAllTonesBtn">▶ 依序聽八個聲調</button>
+          <div class="tone-lab-controls">
+            <div class="dialect-toggle" role="radiogroup" aria-label="八聲調播放模式">
+              <button class="chip-btn active" data-tonemode="voice">🔊 教育部真人音</button>
+              <button class="chip-btn" data-tonemode="pitch">🎵 純五度旋律</button>
+            </div>
+            <button class="btn btn-primary" id="playAllTonesBtn">▶ 依序聽八個聲調</button>
+          </div>
         </div>
 
         <div class="tone-grid" id="toneLabGrid"></div>
@@ -97,8 +103,9 @@
             </div>
 
             <div class="sim-input-row">
-              <input type="text" id="sandhiInput" class="poj-input poj-font" value="Pe̍h-ōe-jī" placeholder="輸入白話字，如 Tâi-oân-ōe 或數字調號 Tai5-oan5-oe7">
-              <button class="btn btn-dark" id="playSandhiBtn">▶ 播變調旋律</button>
+              <input type="text" id="sandhiInput" class="poj-input poj-font" value="Pe̍h-ōe-jī" placeholder="輸入白話字，如 Pe̍h-ōe-jī 或數字調號 Peh8-oe7-ji7">
+              <button class="btn btn-primary" id="playSandhiVoiceBtn">🔊 真人音</button>
+              <button class="btn btn-dark" id="playSandhiBtn">🎵 播旋律</button>
             </div>
 
             <div class="preset-row" id="sandhiPresets"></div>
@@ -201,8 +208,10 @@
         </div>
         <div class="inspector-syllables" id="inspSyllables"></div>
         <div class="inspector-actions">
-          <button class="btn btn-primary btn-sm" id="inspReplayBtn">▶ 重播旋律</button>
-          <a class="btn btn-sm" id="inspDictLink" target="_blank" rel="noopener noreferrer">辭典真人音 ↗</a>
+          <button class="btn btn-primary btn-sm" id="inspVoiceBtn">🔊 真人發音</button>
+          <button class="btn btn-sm" id="inspReplayBtn">🎵 聲調旋律</button>
+          <a class="btn btn-sm" id="inspMoeLink" target="_blank" rel="noopener noreferrer">教育部辭典 ↗</a>
+          <a class="btn btn-sm" id="inspDictLink" target="_blank" rel="noopener noreferrer">找台語 ↗</a>
           <button class="icon-close" id="inspCloseBtn" aria-label="關閉">✕</button>
         </div>
       </div>
@@ -211,7 +220,7 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <p><strong>台語白話字 POJ 15 課自學堂</strong> — 獨立設計製作之開源台語白話字（<span class="poj-font">Pe̍h-ōe-jī</span>）互動教學網頁。</p>
-        <p class="footer-sub">內建五度標調旋律合成器與臺羅雙向轉換器；點擊單詞可外連 <a href="https://chhoe.taigi.info/" target="_blank" rel="noopener noreferrer">ChhoeTaigi 找台語</a> 查閱多本白話字辭典與真人語音。</p>
+        <p class="footer-sub">真人發音即時連結自 <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener noreferrer">教育部《臺灣台語常用詞辭典》</a>（不下載、不剪輯，依創用 CC 姓名標示-禁止改作 3.0 臺灣授權條款標示出處）；另提供五度標調旋律合成器、臺羅雙向轉換器與 <a href="https://chhoe.taigi.info/" target="_blank" rel="noopener noreferrer">ChhoeTaigi 找台語</a> 辭典查詢。</p>
       </div>
     </footer>
   </div>
@@ -219,6 +228,7 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="data/lessons.js"></script>
+  <script src="data/moe-audio.js"></script>
   <script src="js/poj-engine.js"></script>
   <script src="js/app.js"></script>
 </body>
