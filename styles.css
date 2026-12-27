@@ -668,6 +668,12 @@ code {
   transform: translateY(-1px);
 }
 
+.ex-btn.is-speaking, .ref-chip.is-speaking {
+  background: var(--amber) !important;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
 .ex-top {
   display: flex;
   align-items: baseline;
@@ -1075,11 +1081,33 @@ code {
   margin-bottom: 0;
 }
 
+.ref-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .ref-group-title {
   font-size: 14px;
   font-weight: 800;
   color: var(--muted);
-  margin: 0 0 8px;
+  margin: 0;
+}
+
+.ref-lesson-link {
+  background: none;
+  border: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-blue);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.ref-lesson-link:hover {
+  background: var(--amber-soft);
 }
 
 .ref-chips {
