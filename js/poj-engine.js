@@ -568,6 +568,9 @@ const POJEngine = (() => {
   function getMoeAudioUrl(pojWord) {
     const id = getMoeId(pojWord);
     if (!id) return null;
+    if (typeof MOE_AUDIO_CUSTOM_PATHS !== 'undefined' && MOE_AUDIO_CUSTOM_PATHS[id]) {
+      return `https://sutian.moe.edu.tw/media/senn/mp3/imtong/${MOE_AUDIO_CUSTOM_PATHS[id]}`;
+    }
     const folder = Math.floor(id / 1000);
     return `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${folder}/${id}.mp3`;
   }
