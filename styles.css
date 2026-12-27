@@ -378,6 +378,36 @@ code {
   border-width: 2px;
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn.is-playing {
+  background: var(--ok);
+  color: #fff;
+}
+
+.tone-lab-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tone-demo-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spk {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
 .chip-btn {
   padding: 6px 14px;
   border-radius: 999px;
