@@ -540,6 +540,7 @@ const POJEngine = (() => {
    * 音檔即時連結自 https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/<folder>/<id>.mp3
    */
   let currentAudio = null;
+  let seqToken = 0;
   let moeIndexLower = null;
 
   function ensureMoeIndex() {
@@ -555,7 +556,8 @@ const POJEngine = (() => {
 
   function getMoeId(pojWord) {
     if (!pojWord) return null;
-    const norm = pojWord.trim().normalize('NFC');
+    const norm = pojWord.trim().normalize('NFC').replace(/^[.,!?;:「」『』()（）]+|[.,!?;:「」『』()（）]+$/g, '');
+    if (!norm) return null;
     if (typeof MOE_AUDIO_MAP !== 'undefined' && MOE_AUDIO_MAP[norm]) {
       return MOE_AUDIO_MAP[norm];
     }
@@ -580,6 +582,7 @@ const POJEngine = (() => {
   }
 
   function stopMoeAudio() {
+    seqToken++;
     if (currentAudio) {
       try {
         currentAudio.pause();
@@ -589,6 +592,31 @@ const POJEngine = (() => {
       }
       currentAudio = null;
     }
+  }
+
+  function playSingleAudioUrl(url, myToken) {
+    return new Promise((resolve) => {
+      if (myToken !== seqToken || !url) {
+        resolve(false);
+        return;
+      }
+      const audio = new Audio(url);
+      audio.preload = 'auto';
+      currentAudio = audio;
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        if (currentAudio === audio) currentAudio = null;
+        resolve(ok);
+      };
+      audio.addEventListener('ended', () => finish(true));
+      audio.addEventListener('error', () => finish(false));
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => finish(false));
+      }
+    });
   }
 
   /**
@@ -601,32 +629,110 @@ const POJEngine = (() => {
       return false;
     }
     stopMoeAudio();
-    const audio = new Audio(url);
-    audio.preload = 'auto';
-    currentAudio = audio;
-
+    const myToken = seqToken;
     if (onStart) onStart(url);
-
-    audio.addEventListener('ended', () => {
-      if (currentAudio === audio) currentAudio = null;
+    playSingleAudioUrl(url, myToken).then((ok) => {
+      if (myToken !== seqToken) return;
       if (onEnd) onEnd();
+      if (!ok && onFallback) onFallback();
     });
-
-    audio.addEventListener('error', () => {
-      if (currentAudio === audio) currentAudio = null;
-      if (onEnd) onEnd();
-      if (onFallback) onFallback();
-    });
-
-    const p = audio.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        if (currentAudio === audio) currentAudio = null;
-        if (onEnd) onEnd();
-        if (onFallback) onFallback();
-      });
-    }
     return true;
+  }
+
+  /**
+   * 依序連播多個白話字詞條的教育部真人錄音
+   */
+  async function playVoiceSequence(words, { onStep, onDone, gapMs = 260 } = {}) {
+    stopMoeAudio();
+    const myToken = seqToken;
+    for (let i = 0; i < words.length; i++) {
+      if (myToken !== seqToken) return;
+      const w = words[i];
+      if (onStep) onStep(i, w);
+      const url = getMoeAudioUrl(w);
+      if (url) {
+        await playSingleAudioUrl(url, myToken);
+      } else {
+        const info = detectTone(w);
+        playTone(info.tone);
+        await new Promise(r => setTimeout(r, 380));
+      }
+      if (myToken !== seqToken) return;
+      if (i < words.length - 1 && gapMs > 0) {
+        await new Promise(r => setTimeout(r, gapMs));
+      }
+    }
+    if (myToken === seqToken && onDone) onDone();
+  }
+
+  /**
+   * 朗讀任意白話字詞彙或句子：
+   * 1. 若整詞在教育部辭典對照表中，直接播放整詞原音
+   * 2. 否則拆解詞群與變調後實際音節，逐詞／逐音節從 1,800+ 真人語音庫串流朗讀
+   */
+  async function speakPojText(phrase, dialect = 'south', { onStep, onDone } = {}) {
+    const clean = (phrase || '').trim();
+    if (!clean) return;
+
+    const wholeUrl = getMoeAudioUrl(clean);
+    if (wholeUrl) {
+      stopMoeAudio();
+      const myToken = seqToken;
+      if (onStep) onStep(0, clean);
+      await playSingleAudioUrl(wholeUrl, myToken);
+      if (myToken === seqToken && onDone) onDone();
+      return;
+    }
+
+    const steps = analyzeSandhi(clean, dialect);
+    if (steps.length === 0) return;
+
+    stopMoeAudio();
+    const myToken = seqToken;
+
+    for (let i = 0; i < steps.length; i++) {
+      if (myToken !== seqToken) return;
+      const st = steps[i];
+      if (onStep) onStep(i, st);
+      const cleanRaw = st.syllable.replace(/^--/, '');
+      // 依序嘗試：變調後實際讀音 -> 本調原音 -> 該音節第1/4聲近似
+      const url = getMoeAudioUrl(st.spokenForm) || getMoeAudioUrl(cleanRaw);
+      if (url) {
+        await playSingleAudioUrl(url, myToken);
+      } else {
+        playTone(st.spokenTone);
+        await new Promise(r => setTimeout(r, 320));
+      }
+      if (myToken !== seqToken) return;
+      if (i < steps.length - 1) {
+        await new Promise(r => setTimeout(r, st.wordBreakAfter ? 200 : 40));
+      }
+    }
+    if (myToken === seqToken && onDone) onDone();
+  }
+
+  /**
+   * 為韻母速查表的任一韻母找出一個對應的教育部真人示範音節
+   */
+  function findDemoForFinal(finalStr) {
+    const f = (finalStr || '').trim().toLowerCase();
+    if (!f) return null;
+    const isEntering = /[ptkh]$/.test(f);
+    const tones = isEntering ? [4, 8] : [1, 5, 2, 3, 7];
+    // 先找零聲母
+    for (const t of tones) {
+      const cand = applyPojTone(f, t);
+      if (getMoeId(cand)) return cand;
+    }
+    // 再配常見清聲母
+    const initials = ['k', 'p', 't', 's', 'ch', 'h', 'l', 'b', 'm', 'chh', 'kh', 'th', 'ph'];
+    for (const ini of initials) {
+      for (const t of tones) {
+        const cand = applyPojTone(ini + f, t);
+        if (getMoeId(cand)) return cand;
+      }
+    }
+    return null;
   }
 
   /**
@@ -652,6 +758,9 @@ const POJEngine = (() => {
     getMoeAudioUrl,
     getMoeEntryUrl,
     playMoeAudio,
+    playVoiceSequence,
+    speakPojText,
+    findDemoForFinal,
     stopMoeAudio,
     getDictionaryUrl,
   };
